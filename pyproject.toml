@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mantis"
+dynamic = ["version"]
+description = "Bot de trading algorítmico para Forex sobre MetaTrader 5."
+readme = "README.md"
+requires-python = ">=3.12"
+# Las dependencias de runtime se agregan cuando entra el módulo que las usa.
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6",
+    "tzdata",  # base IANA de zonas horarias; Windows no la trae
+]
+
+[project.optional-dependencies]
+# Solo Windows. Necesario para hablar con el terminal; el backtest no lo usa.
+mt5 = ["MetaTrader5>=5.0.5000"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff",
+    "mypy",
+    "types-PyYAML",
+]
+
+# Única fuente de la versión: mantis/__init__.py
+[tool.hatch.version]
+path = "mantis/__init__.py"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # orden de imports
+    "N",        # nombres PEP 8
+    "UP",       # sintaxis moderna
+    "B",        # bugbear: errores probables
+    "SIM",      # simplificaciones
+    "RUF",      # reglas propias de ruff
+    "PT",       # estilo pytest
+    "DTZ",      # prohíbe datetimes sin zona horaria (principio 6)
+]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+files = ["mantis", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]
